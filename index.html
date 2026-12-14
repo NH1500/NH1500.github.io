@@ -170,6 +170,30 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .code-highlight .vi { color: #19177C } /* Name.Variable.Instance */
 .code-highlight .vm { color: #19177C } /* Name.Variable.Magic */
 .code-highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+
+        .bike-card-cover { height: 200px; position: relative; border-radius: 4px; overflow: hidden; background: #edf3fa; }
+        .bike-card-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #2f333e; }
+        .bike-card-cover img[hidden] { display: none; }
+        .bike-card-fallback { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 22px; gap: 12px; color: #34516e; }
+        .bike-card-fallback span { font-size: 11px; letter-spacing: 1.5px; font-weight: bold; }
+        .bike-card-fallback strong { font-size: 27px; color: #222; line-height: 1.15; }
+        .bike-overview { line-height: 1.65; color: #333; }
+        .bike-overview h2, .bike-overview h3 { color: #222; line-height: 1.25; }
+        .bike-overview h2 { margin: 6px 0 12px; font-size: clamp(24px, 4vw, 32px); }
+        .bike-overview h3 { margin: 0 0 8px; }
+        .bike-overview p { margin: 6px 0 14px; }
+        .bike-status { color: #34516e; font-size: 13px; font-weight: bold; letter-spacing: .6px; }
+        .bike-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 20px 0; }
+        .bike-specs div { background: #f5f8fc; border-left: 3px solid #0066cc; padding: 12px 14px; }
+        .bike-specs strong { display: block; font-size: 23px; color: #222; }
+        .bike-specs span { font-size: 13px; color: #555; }
+        .bike-hero { max-width: 900px; margin: 18px auto 24px; }
+        .bike-figure { margin: 14px 0 20px; }
+        .bike-figure a { display: block; }
+        .bike-figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
+        .bike-figure figcaption { font-size: 13px; line-height: 1.5; color: #555; margin-top: 8px; }
+        .bike-section { padding-top: 22px; border-top: 1px solid #dce4ed; margin-top: 24px; }
+        .bike-analysis-note { font-size: 14px; color: #555; }
     </style>
 </head>
 <body>
@@ -189,9 +213,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
         // Portfolio data structure with professional titles
         const portfolioData = {
-            "ASME IMECE 2025 Research Publication": {
-                description: "Independent research on additive manufacturing - accepted and presented at ASME International Mechanical Engineering Congress & Exposition",
-                items: [26]
+            "Custom Carbon Fiber Enduro Mountain Bike (WIP)": {
+                description: "Hybrid carbon-aluminum frame, custom suspension linkage, kinematic optimization, and structural analysis",
+                feature: "bike",
+                items: []
             },
             "Research & Development - Penn Engineering": {
                 description: "Tribology research instrumentation and experimental design",
@@ -218,13 +243,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
                     }
                 }
             },
+            "ASME IMECE 2025 Research Publication": {
+                description: "Independent research on additive manufacturing - accepted and presented at ASME International Mechanical Engineering Congress & Exposition",
+                items: [26]
+            },
             "MOUS3D - 6-Degree-of-Freedom CAD Input Device": {
                 description: "Independent hardware development of novel 3D navigation controller",
                 items: [15, 16, 17]
-            },
-            "Mountain Bike Suspension R&D (WIP)": {
-                description: "Novel 5-bar linkage frame design with optimized kinematics for enduro application",
-                items: [18, 19, 20, 21]
             },
             "Automotive Surface Modeling": {
                 description: "Mesh-based reconstruction of production vehicles for 3D printing",
@@ -344,7 +369,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
                 <div class="gallery" style="margin-top: 10px;">
                     ${Object.entries(portfolioData).map(([name, data]) => `
                         <div class="item" onclick="showProject('${name}')">
-                            <img src="portfolio/thumbs/${getThumbnail(name, data)}" alt="${name}">
+                            ${data.feature === "bike" ? `<div class="bike-card-cover"><div class="bike-card-fallback"><span>2026–2027 · IN PROGRESS</span><strong>Carbon + aluminum</strong><span>152 MM ENDURO FRAME</span></div><img src="portfolio/media/bike-frame.webp" alt="CAD model of hybrid carbon-aluminum enduro frame" onerror="this.hidden=true"></div>` : `<img src="portfolio/thumbs/${getThumbnail(name, data)}" alt="${name}">`}
                             <h3>${name}</h3>
                             <p>${data.description}</p>
                         </div>
@@ -366,6 +391,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
             const project = portfolioData[projectName];
             const app = document.getElementById('app');
             
+            if (project.feature === "bike") {
+                showBikeProject(projectName);
+                return;
+            }
+
             if (project.subprojects) {
                 app.innerHTML = `
                     <div class="breadcrumb">
@@ -385,6 +415,55 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
             } else {
                 showSubproject(projectName, null);
             }
+        }
+
+
+        function bikeFigure(file, alt, caption, extraClass = "") {
+            const src = "portfolio/media/bike-" + file + ".webp";
+            return `<figure class="bike-figure ${extraClass}">
+                <a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${alt}" loading="lazy" onerror="this.closest('figure').hidden=true"></a>
+                <figcaption>${caption} Click image for full resolution.</figcaption>
+            </figure>`;
+        }
+
+        function showBikeProject(projectName) {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="breadcrumb"><a href="#" onclick="renderHome(); return false;">Portfolio</a> / ${projectName}</div>
+                <a href="#" class="back-btn" onclick="renderHome(); return false;">← Back to Portfolio</a>
+                <article class="media-view bike-overview">
+                    <div class="bike-status">2026–2027 · DESIGN AND ANALYSIS IN PROGRESS</div>
+                    <h2>Custom Carbon Fiber Enduro Mountain Bike</h2>
+                    <p>I am designing and building a full-suspension enduro mountain bike around a custom carbon fiber and aluminum front triangle and an existing carbon rear triangle. The goal is to produce a rideable frame without the tooling required for a molded carbon monocoque, while tailoring the geometry and suspension behavior. The project received a $500 MIT Design to Making Mini-Grant.</p>
+                    ${bikeFigure("frame", "CAD assembly showing carbon tubes, aluminum lugs, linkage, coil shock and carbon rear triangle", "Current frame assembly CAD.", "bike-hero")}
+                    <div class="bike-specs">
+                        <div><strong>160 mm</strong><span>Front travel</span></div>
+                        <div><strong>152 mm</strong><span>Rear travel</span></div>
+                        <div><strong>~34%</strong><span>Leverage ratio reduction</span></div>
+                        <div><strong>5</strong><span>Custom CNC components</span></div>
+                    </div>
+                    <section class="bike-section">
+                        <h3>Frame Architecture and Manufacturing</h3>
+                        <p>The front triangle consists of carbon fiber tubes bonded into three custom CNC-machined aluminum lugs. Two additional machined links form the four-bar suspension around the donor rear triangle. This construction avoids the cost of custom composite molds while providing accurately machined bearing, shock and tube interfaces. I designed the parts around component packaging, tool access, bearing fits and material removal.</p>
+                        ${bikeFigure("components", "CAD views of head tube, seat tube and bottom bracket lugs and both suspension links", "Five custom parts for machining.")}
+                    </section>
+                    <section class="bike-section">
+                        <h3>Suspension Kinematics</h3>
+                        <p>I iterated the linkage pivot locations and evaluated the leverage ratio, anti-squat, anti-rise and axle path throughout travel. The modeled leverage ratio decreases from approximately 3.64 to 2.40, a 34% reduction intended to provide increasing resistance to bottom-out with a coil shock. The geometry also accounts for shock reservoir clearance, rear triangle motion and dropper-post packaging.</p>
+                        ${bikeFigure("kinematics", "Leverage ratio, anti-squat and anti-rise versus rear wheel vertical displacement", "Calculated kinematic curves across the rear suspension travel.")}
+                    </section>
+                    <section class="bike-section">
+                        <h3>Structural Analysis</h3>
+                        <p>I evaluated five static load cases using finite element analysis: 1,200 N through the rear axle, 6,000 N downward at the bottom bracket, 1,200 N rearward at the front axle, 1,200 N downward at the seat and asymmetric pedaling. The stress distributions informed the location of material removal and further inspection of highly stressed pivot interfaces and lug transitions.</p>
+                        ${bikeFigure("structural", "Five stress contour screenshots of rear axle, bottom bracket, front axle, seat and asymmetric pedaling load cases", "Preliminary stress contours for the five simulated load cases.")}
+                        <p class="bike-analysis-note">These are preliminary static design studies. The localized peak stresses, composite behavior, bonded interfaces and fatigue resistance require further evaluation; the complete frame has not yet been physically validated.</p>
+                    </section>
+                    <section class="bike-section">
+                        <h3>Next Steps</h3>
+                        <p>Fabrication is planned for January 2027, beginning with a frame jig and bonding the carbon tubes into the aluminum lugs. I will then assemble the linkage, check the suspension throughout its travel, and carry out staged structural and fit checks before considering ride testing.</p>
+                    </section>
+                </article>
+            `;
         }
 
         function showSubproject(projectName, subprojectName) {
